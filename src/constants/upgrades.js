@@ -79,7 +79,7 @@ export const UPGRADES = {
     levels: [
       { name: '🐕 GUARD DOG', risk: '15% theft risk' },
       { name: '🔐 LOCKED CELLAR', risk: '5% theft risk' },
-      { name: '👥 REMY BOYZ SECURITY', risk: '0% theft risk' },
+      { name: '👥 1738 SECURITY', risk: '0% theft risk' },
     ],
     getCost: (level) => [150, 300, 500][level] || 500,
     effect: (level) => {
@@ -101,7 +101,7 @@ export const UPGRADES = {
   // WORKER UPGRADES
   workers: {
     id: 'workers',
-    name: '👥 REMY WORKERS',
+    name: '👥 1738 WORKERS',
     description: 'Auto-harvest grapes',
     category: 'Workers',
     maxLevel: 3,

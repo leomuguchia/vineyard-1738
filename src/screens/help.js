@@ -276,13 +276,13 @@ export default function HelpScreen({ navigation }) {
           </View>
           <View style={styles.securityRow}>
             <Text style={styles.securityLevel}>Level 3:</Text>
-            <Text style={styles.securityDesc}>Remy Boyz (500💰) - 0% risk ✅</Text>
+            <Text style={styles.securityDesc}>1738 (500💰) - 0% risk ✅</Text>
           </View>
         </View>
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}>🔥 1738 - REMY BOYZ FOREVER 🔥</Text>
+          <Text style={styles.footerText}>🔥 1738 FOREVER 🔥</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

@@ -36,7 +36,7 @@ export default function UpgradesScreen() {
 
   // Get display name for security levels
   const getSecurityName = (level) => {
-    const names = ['🐕 GUARD DOG', '🔐 LOCKED CELLAR', '👥 REMY BOYZ SECURITY'];
+    const names = ['🐕 GUARD DOG', '🔐 LOCKED CELLAR', '👥 1738 SECURITY'];
     return names[level] || 'SECURITY';
   };
 
@@ -186,7 +186,7 @@ export default function UpgradesScreen() {
           <Text style={styles.resetText}>🔄 RESET GAME</Text>
         </TouchableOpacity>
 
-        <Text style={styles.footer}>🔥 1738 - REMY BOYZ FOREVER 🔥</Text>
+        <Text style={styles.footer}>🔥 1738 FOREVER 🔥</Text>
       </ScrollView>
     </View>
   );

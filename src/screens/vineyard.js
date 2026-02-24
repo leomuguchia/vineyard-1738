@@ -197,7 +197,7 @@ export default function VineyardScreen() {
           <View style={styles.badgeContainer}>
             {hasEasterEgg('1738') && (
               <View style={styles.easterEggBadge}>
-                <Text style={styles.easterEggText}>🔥 REMY BOYZ 🔥</Text>
+                <Text style={styles.easterEggText}>🔥 1738 🔥</Text>
               </View>
             )}
             {state.goldenVinesUnlocked && (

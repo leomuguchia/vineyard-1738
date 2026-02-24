@@ -3,7 +3,7 @@ export const RECIPES = {
   '1738_blend': {
     id: '1738_blend',
     name: '🔥 1738 BLEND',
-    description: 'The classic Remy Boyz special',
+    description: 'The classic 1738 special',
     ingredients: [
       { type: 'any', minAge: 0, maxAge: 10, quantity: 1 }, // young barrel
       { type: 'any', minAge: 60, quantity: 1 }, // aged barrel

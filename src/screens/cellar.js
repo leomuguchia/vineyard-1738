@@ -141,7 +141,7 @@ export default function CellarScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <Text style={styles.title}>🛢️ REMY BOYZ CELLAR</Text>
+        <Text style={styles.title}>🛢️ 1738 CELLAR</Text>
 
         {/* Stats Card */}
         <View style={styles.statsCard}>
@@ -312,7 +312,7 @@ export default function CellarScreen() {
             {state.securityLevel === 0 && 'No protection - Theft risk: 30%'}
             {state.securityLevel === 1 && 'Guard Dog - Theft risk: 15%'}
             {state.securityLevel === 2 && 'Locked Cellar - Theft risk: 5%'}
-            {state.securityLevel === 3 && 'Remy Boyz - Theft risk: 0%'}
+            {state.securityLevel === 3 && '1738 - Theft risk: 0%'}
           </Text>
         </View>
 
