@@ -17,18 +17,25 @@ export default function CraftingScreen() {
     const recipe = RECIPES[recipeId];
     if (!recipe) return false;
     
+    // Check if recipe is discovered
     if (!state.recipesDiscovered.includes(recipeId)) return false;
     
-    const ingredients = [...recipe.ingredients];
-    
-    for (const ingredient of ingredients) {
-      const available = state.barrels.filter(b => 
-        b.ready && 
-        b.ageTime >= ingredient.minAge && 
-        (!ingredient.maxAge || b.ageTime <= ingredient.maxAge)
-      ).length;
+    // For each ingredient, check if we have enough barrels
+    for (const ingredient of recipe.ingredients) {
+      let count = 0;
       
-      if (available < ingredient.quantity) return false;
+      // Count barrels that match the age requirement
+      state.barrels.forEach(barrel => {
+        if (!barrel.ready) return; // Only ready barrels can be used
+        
+        // Check age range
+        const ageMatches = barrel.ageTime >= ingredient.minAge && 
+                          (!ingredient.maxAge || barrel.ageTime <= ingredient.maxAge);
+        
+        if (ageMatches) count++;
+      });
+      
+      if (count < ingredient.quantity) return false;
     }
     
     return true;
@@ -36,14 +43,29 @@ export default function CraftingScreen() {
 
   const getIngredientText = (ingredient) => {
     let ageText = '';
-    if (ingredient.minAge === 0 && ingredient.maxAge === 10) ageText = 'Young';
+    if (ingredient.minAge === 0 && ingredient.maxAge === 10) ageText = 'Young (0-10s)';
+    else if (ingredient.minAge === 0) ageText = 'Any Age';
+    else if (ingredient.minAge === 30) ageText = 'Medium (30s)';
     else if (ingredient.minAge === 60) ageText = 'Aged (60s)';
     else if (ingredient.minAge === 120) ageText = 'Premium (120s)';
-    else if (ingredient.minAge === 30) ageText = 'Medium (30s)';
     else ageText = `${ingredient.minAge}s`;
     
     return `${ingredient.quantity}x ${ageText}`;
   };
+
+  // Check what barrels you have (for debugging)
+  const getBarrelSummary = () => {
+    const ready = state.barrels.filter(b => b.ready);
+    const young = ready.filter(b => b.ageTime <= 10).length;
+    const medium = ready.filter(b => b.ageTime === 30).length;
+    const aged = ready.filter(b => b.ageTime === 60).length;
+    const premium = ready.filter(b => b.ageTime === 120).length;
+    const any = ready.length;
+    
+    return { young, medium, aged, premium, any };
+  };
+
+  const barrelSummary = getBarrelSummary();
 
   return (
     <View style={styles.container}>
@@ -60,9 +82,7 @@ export default function CraftingScreen() {
         <View style={styles.statsCard}>
           <View style={styles.statRow}>
             <Text style={styles.statLabel}>📦 Ready Barrels:</Text>
-            <Text style={styles.statValue}>
-              {state.barrels.filter(b => b.ready).length}
-            </Text>
+            <Text style={styles.statValue}>{state.barrels.filter(b => b.ready).length}</Text>
           </View>
           <View style={styles.statRow}>
             <Text style={styles.statLabel}>🔓 Recipes:</Text>
@@ -72,12 +92,39 @@ export default function CraftingScreen() {
           </View>
         </View>
 
+        {/* Barrel Inventory */}
+        {state.barrels.filter(b => b.ready).length > 0 && (
+          <View style={styles.inventoryCard}>
+            <Text style={styles.inventoryTitle}>📦 YOUR BARRELS</Text>
+            <View style={styles.inventoryRow}>
+              <Text style={styles.inventoryLabel}>Young (0-10s):</Text>
+              <Text style={styles.inventoryValue}>{barrelSummary.young}</Text>
+            </View>
+            <View style={styles.inventoryRow}>
+              <Text style={styles.inventoryLabel}>Medium (30s):</Text>
+              <Text style={styles.inventoryValue}>{barrelSummary.medium}</Text>
+            </View>
+            <View style={styles.inventoryRow}>
+              <Text style={styles.inventoryLabel}>Aged (60s):</Text>
+              <Text style={styles.inventoryValue}>{barrelSummary.aged}</Text>
+            </View>
+            <View style={styles.inventoryRow}>
+              <Text style={styles.inventoryLabel}>Premium (120s):</Text>
+              <Text style={styles.inventoryValue}>{barrelSummary.premium}</Text>
+            </View>
+          </View>
+        )}
+
         {/* Recipes */}
         <Text style={styles.sectionTitle}>📜 AVAILABLE RECIPES</Text>
         
         {Object.values(RECIPES).map(recipe => {
           const discovered = state.recipesDiscovered.includes(recipe.id);
           const craftable = discovered && canCraft(recipe.id);
+          
+          // For 1738 Blend, check specifically what's needed
+          const needsYoung = recipe.ingredients?.some(i => i.minAge === 0 && i.maxAge === 10);
+          const needsAged = recipe.ingredients?.some(i => i.minAge === 60);
           
           return (
             <View key={recipe.id} style={[
@@ -101,7 +148,15 @@ export default function CraftingScreen() {
                     
                     <View style={styles.ingredients}>
                       {recipe.ingredients.map((ing, idx) => (
-                        <Text key={idx} style={styles.ingredient}>
+                        <Text key={idx} style={[
+                          styles.ingredient,
+                          // Highlight if you have this ingredient
+                          (ing.minAge === 0 && ing.maxAge === 10 && barrelSummary.young > 0) && styles.haveIngredient,
+                          (ing.minAge === 30 && barrelSummary.medium > 0) && styles.haveIngredient,
+                          (ing.minAge === 60 && barrelSummary.aged > 0) && styles.haveIngredient,
+                          (ing.minAge === 120 && barrelSummary.premium > 0) && styles.haveIngredient,
+                          (ing.minAge === 0 && !ing.maxAge && barrelSummary.any > 0) && styles.haveIngredient,
+                        ]}>
                           • {getIngredientText(ing)}
                         </Text>
                       ))}
@@ -126,7 +181,7 @@ export default function CraftingScreen() {
                     disabled={!craftable}
                   >
                     <Text style={styles.craftText}>
-                      {craftable ? 'CRAFT' : '🔒'}
+                      {craftable ? 'CRAFT' : (discovered ? '❌' : '🔒')}
                     </Text>
                   </TouchableOpacity>
                 </>
@@ -139,10 +194,11 @@ export default function CraftingScreen() {
         <View style={styles.tipBox}>
           <Text style={styles.tipTitle}>💡 CRAFTING TIPS</Text>
           <Text style={styles.tipText}>
-            • Crafting consumes barrels but creates special blends{'\n'}
-            • Some recipes unlock permanent upgrades{'\n'}
-            • Aged barrels (60s+) are worth more in recipes{'\n'}
-            • Check back often for new discoveries
+            • 1738 Blend needs: 1 Young (0-10s) + 1 Aged (60s){'\n'}
+            • Make a 30s or 60s barrel first{'\n'}
+            • Young barrels are fresh (0-10s age time){'\n'}
+            • Aged barrels are 60s or longer{'\n'}
+            • Green ingredients = you have them!
           </Text>
         </View>
       </ScrollView>
@@ -194,7 +250,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 2,
     borderColor: '#FFD700',
-    marginBottom: 20,
+    marginBottom: 16,
   },
   statRow: {
     flexDirection: 'row',
@@ -208,6 +264,34 @@ const styles = StyleSheet.create({
   statValue: {
     color: '#FFF',
     fontSize: 18,
+    fontWeight: 'bold',
+  },
+  inventoryCard: {
+    backgroundColor: '#4B0082',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#00FF00',
+    marginBottom: 16,
+  },
+  inventoryTitle: {
+    color: '#00FF00',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  inventoryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  inventoryLabel: {
+    color: '#FFF',
+    fontSize: 12,
+  },
+  inventoryValue: {
+    color: '#FFD700',
+    fontSize: 12,
     fontWeight: 'bold',
   },
   sectionTitle: {
@@ -254,6 +338,10 @@ const styles = StyleSheet.create({
   ingredient: {
     color: '#AAA',
     fontSize: 11,
+  },
+  haveIngredient: {
+    color: '#00FF00',
+    fontWeight: 'bold',
   },
   recipeFooter: {
     flexDirection: 'row',

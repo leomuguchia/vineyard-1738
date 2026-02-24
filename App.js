@@ -1,4 +1,4 @@
-// App.js - WITH PROGRESS INDICATOR TABS
+// App.js - WITH PROGRESS INDICATOR TABS (FIXED)
 import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -48,7 +48,7 @@ function CustomTabBar({ state, descriptors, navigation }) {
   // Define the game flow order
   const flowOrder = ['Vineyard', 'Cellar', 'Craft', 'Upgrades'];
   
-  // Get current progress (you'll need to add this to GameContext)
+  // Get current progress
   const progress = getGameProgress?.() || {
     hasGrapes: false,
     hasBarrels: false,
@@ -56,40 +56,39 @@ function CustomTabBar({ state, descriptors, navigation }) {
     hasUpgrades: false,
   };
 
-  // Determine which tabs are unlocked/next
-  const getTabStatus = (routeName) => {
-    const index = flowOrder.indexOf(routeName);
-    
-    // First tab always active
-    if (index === 0) return 'active';
-    
-    // Check if previous step is done
-    const prevRoute = flowOrder[index - 1];
-    let isPrevDone = false;
-    
-    switch(prevRoute) {
-      case 'Vineyard':
-        isPrevDone = progress.hasGrapes;
-        break;
-      case 'Cellar':
-        isPrevDone = progress.hasBarrels;
-        break;
-      case 'Craft':
-        isPrevDone = progress.hasCrafted;
-        break;
+  // Determine which tabs are unlocked
+  const isTabUnlocked = (routeName) => {
+    // Vineyard and Upgrades are ALWAYS unlocked
+    if (routeName === 'Vineyard' || routeName === 'Upgrades') {
+      return true;
     }
     
-    if (!isPrevDone) return 'locked';
-    if (index === state.index) return 'active';
-    return 'available';
+    // Cellar unlocks after getting grapes
+    if (routeName === 'Cellar') {
+      return progress.hasGrapes;
+    }
+    
+    // Craft unlocks after having barrels
+    if (routeName === 'Craft') {
+      return progress.hasBarrels;
+    }
+    
+    return false;
   };
 
-  // Get arrow for flow direction
-  const getArrow = (index) => {
-    if (index < flowOrder.length - 1) {
-      return '→';
-    }
-    return '';
+  // Get tab status for visual styling
+  const getTabStatus = (routeName) => {
+    const index = flowOrder.indexOf(routeName);
+    const isUnlocked = isTabUnlocked(routeName);
+    
+    // Current tab
+    if (index === state.index) return 'active';
+    
+    // Unlocked but not current
+    if (isUnlocked) return 'available';
+    
+    // Locked
+    return 'locked';
   };
 
   return (
@@ -114,10 +113,12 @@ function CustomTabBar({ state, descriptors, navigation }) {
           const { options } = descriptors[route.key];
           const label = options.tabBarLabel || options.title || route.name;
           const isFocused = state.index === index;
+          const isUnlocked = isTabUnlocked(route.name);
           const status = getTabStatus(route.name);
 
           const onPress = () => {
-            if (status !== 'locked') {
+            // Only allow navigation if unlocked
+            if (isUnlocked) {
               const event = navigation.emit({
                 type: 'tabPress',
                 target: route.key,
@@ -127,6 +128,9 @@ function CustomTabBar({ state, descriptors, navigation }) {
               if (!isFocused && !event.defaultPrevented) {
                 navigation.navigate(route.name);
               }
+            } else {
+              // Optional: Show a notification that it's locked
+              console.log(`${route.name} is locked - complete previous step first`);
             }
           };
 
@@ -138,6 +142,18 @@ function CustomTabBar({ state, descriptors, navigation }) {
               case 'Craft': return '🔬';
               case 'Upgrades': return '⬆️';
               default: return '📦';
+            }
+          };
+
+          // Get unlock requirement message
+          const getUnlockMessage = () => {
+            switch(route.name) {
+              case 'Cellar':
+                return '🔒 Harvest grapes first';
+              case 'Craft':
+                return '🔒 Make barrels first';
+              default:
+                return '';
             }
           };
 
@@ -160,7 +176,7 @@ function CustomTabBar({ state, descriptors, navigation }) {
               <TouchableOpacity
                 onPress={onPress}
                 style={[styles.tabButton, getStatusStyles()]}
-                disabled={status === 'locked'}
+                disabled={!isUnlocked && route.name !== 'Vineyard' && route.name !== 'Upgrades'}
               >
                 <View style={styles.tabContent}>
                   <Text style={[
@@ -184,7 +200,7 @@ function CustomTabBar({ state, descriptors, navigation }) {
                     </View>
                   )}
                   
-                  {/* Lock Indicator */}
+                  {/* Lock Indicator with message */}
                   {status === 'locked' && (
                     <View style={styles.lockIndicator}>
                       <Text style={styles.lockText}>🔒</Text>
@@ -207,14 +223,28 @@ function CustomTabBar({ state, descriptors, navigation }) {
         })}
       </View>
 
-      {/* Progress Message */}
+      {/* Progress Message with Unlock Hints */}
       <View style={styles.progressMessage}>
         <Text style={styles.messageText}>
-          {state.index === 0 && "🌱 Plant vines to start"}
-          {state.index === 1 && "🛢️ Age barrels for profit"}
-          {state.index === 2 && "🔬 Combine barrels for recipes"}
-          {state.index === 3 && "⬆️ Upgrade your operation"}
+          {state.index === 0 && "🌱 Plant vines to get grapes"}
+          {state.index === 1 && !isTabUnlocked('Cellar') && "🔒 Harvest grapes first to unlock Cellar"}
+          {state.index === 1 && isTabUnlocked('Cellar') && "🛢️ Age barrels for bigger profits"}
+          {state.index === 2 && !isTabUnlocked('Craft') && "🔒 Make barrels first to unlock Crafting"}
+          {state.index === 2 && isTabUnlocked('Craft') && "🔬 Combine barrels to unlock recipes"}
+          {state.index === 3 && "⬆️ Buy upgrades to grow faster"}
         </Text>
+        
+        {/* Unlock Requirements */}
+        {state.index === 0 && !progress.hasGrapes && (
+          <Text style={styles.hintText}>
+            ✨ Plant 2 vines (10💰) then harvest to unlock Cellar
+          </Text>
+        )}
+        {state.index === 1 && !progress.hasBarrels && isTabUnlocked('Cellar') && (
+          <Text style={styles.hintText}>
+            ✨ Make 1 barrel to unlock Crafting
+          </Text>
+        )}
       </View>
     </View>
   );
@@ -323,11 +353,12 @@ const styles = StyleSheet.create({
   availableTab: {
     backgroundColor: 'rgba(255, 215, 0, 0.1)',
   },
-  inactiveTab: {
-    opacity: 0.7,
-  },
   lockedTab: {
     opacity: 0.4,
+    backgroundColor: '#333',
+  },
+  inactiveTab: {
+    opacity: 0.7,
   },
   activeLabel: {
     color: '#FFD700',
@@ -372,10 +403,19 @@ const styles = StyleSheet.create({
   progressMessage: {
     alignItems: 'center',
     marginTop: 5,
+    paddingHorizontal: 16,
   },
   messageText: {
     color: '#FFD700',
     fontSize: 11,
     fontWeight: '500',
+    textAlign: 'center',
+  },
+  hintText: {
+    color: '#FFD700',
+    fontSize: 9,
+    marginTop: 2,
+    opacity: 0.8,
+    textAlign: 'center',
   },
 });

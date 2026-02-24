@@ -4,143 +4,154 @@ export const UPGRADES = {
   soil: {
     id: 'soil',
     name: '🌱 BETTER SOIL',
-    description: 'Vines grow faster',
+    description: 'Vines grow 20% faster per level',
+    category: 'Vineyard',
     maxLevel: 5,
     baseCost: 50,
     costMultiplier: 1.5,
-    effect: 'Reduces growth time by 10% per level',
-    effectValue: (level) => `${10 * level}% faster`,
+    effect: (level) => `+${(level + 1) * 20}% speed`,
+    getCost: (level) => Math.floor(50 * Math.pow(1.5, level)),
   },
-  
   fertilizer: {
     id: 'fertilizer',
     name: '🧪 PREMIUM FERTILIZER',
-    description: 'More grapes per harvest',
+    description: '+1 grape per harvest per level',
+    category: 'Vineyard',
     maxLevel: 3,
-    baseCost: 200,
+    baseCost: 100,
     costMultiplier: 2,
-    effect: 'Grapes per vine +1 per level',
-    effectValue: (level) => `+${level} grapes`,
+    effect: (level) => `+${level + 1} grapes`,
+    getCost: (level) => Math.floor(100 * Math.pow(2, level)),
   },
-  
   irrigation: {
     id: 'irrigation',
     name: '💧 AUTO IRRIGATION',
-    description: 'Vines grow while you\'re away',
+    description: 'Automatically plants vines for you',
+    category: 'Vineyard',
     maxLevel: 1,
-    baseCost: 500,
-    effect: 'Auto-plant vines (up to 5)',
-    effectValue: () => 'Auto mode',
+    baseCost: 300,
+    effect: () => '🤖 AUTO-PLANT',
+    isUnlock: true,
   },
 
   // CELLAR UPGRADES
   still: {
     id: 'still',
     name: '⚗️ COPPER STILLS',
-    description: 'More cognac per batch',
+    description: '+1 barrel per batch per level',
+    category: 'Cellar',
     maxLevel: 3,
     baseCost: 100,
     costMultiplier: 2,
-    effect: 'Barrels per batch +1 per level',
-    effectValue: (level) => `${level + 1}x production`,
+    effect: (level) => `${level + 1}x barrels`,
+    getCost: (level) => Math.floor(100 * Math.pow(2, level)),
   },
-  
   aging: {
     id: 'aging',
     name: '⏳ OAK BARRELS',
-    description: 'Better aging value',
+    description: '+50% aging value per level',
+    category: 'Cellar',
     maxLevel: 3,
     baseCost: 150,
     costMultiplier: 2,
-    effect: 'Aging multiplier +0.5x per level',
-    effectValue: (level) => `${1 + (level * 0.5)}x value`,
+    effect: (level) => `+${(level + 1) * 50}% value`,
+    getCost: (level) => Math.floor(150 * Math.pow(2, level)),
   },
-  
   cellar: {
     id: 'cellar',
     name: '🏰 CELLAR EXPANSION',
-    description: 'Store more barrels',
+    description: '+5 barrel capacity per level',
+    category: 'Cellar',
     maxLevel: 5,
     baseCost: 100,
     costMultiplier: 1.8,
-    effect: '+5 barrel capacity per level',
-    effectValue: (level) => `${5 + (level * 5)} capacity`,
+    effect: (level) => `Capacity: ${5 + (level + 1) * 5}`,
+    getCost: (level) => Math.floor(100 * Math.pow(1.8, level)),
   },
 
   // SECURITY UPGRADES
   security: {
     id: 'security',
     name: '🔒 SECURITY',
-    description: 'Protect your aging barrels',
+    description: 'Reduces theft risk',
+    category: 'Security',
     maxLevel: 3,
-    baseCost: 150,
-    costMultiplier: 2,
     levels: [
-      { name: 'Guard Dog', risk: '15% theft', emoji: '🐕' },
-      { name: 'Locked Cellar', risk: '5% theft', emoji: '🔐' },
-      { name: 'Remy Boyz', risk: '0% theft', emoji: '👥' },
+      { name: '🐕 GUARD DOG', risk: '15% theft risk' },
+      { name: '🔐 LOCKED CELLAR', risk: '5% theft risk' },
+      { name: '👥 REMY BOYZ SECURITY', risk: '0% theft risk' },
     ],
-    effect: 'Reduces theft risk',
-    effectValue: (level) => {
-      const risks = ['30%', '15%', '5%', '0%'];
-      return `Risk: ${risks[level]}`;
+    getCost: (level) => [150, 300, 500][level] || 500,
+    effect: (level) => {
+      const risks = ['30% → 15%', '15% → 5%', '5% → 0%'];
+      return risks[level] || '0% risk';
     },
   },
-  
   alarm: {
     id: 'alarm',
     name: '🚨 SECURITY ALARM',
-    description: 'Early warning system',
+    description: 'Get warning before theft occurs',
+    category: 'Security',
     maxLevel: 1,
-    baseCost: 300,
-    effect: 'Get notified before theft happens',
-    effectValue: () => 'Early warning',
+    baseCost: 200,
+    effect: () => '⚠️ EARLY WARNING',
+    isUnlock: true,
   },
 
   // WORKER UPGRADES
   workers: {
     id: 'workers',
     name: '👥 REMY WORKERS',
-    description: 'Hire help for your vineyard',
-    maxLevel: 3,
-    baseCost: 250,
-    costMultiplier: 2,
-    effect: 'Auto-harvest every 30/20/10 seconds',
-    effectValue: (level) => {
-      const times = ['30s', '20s', '10s'];
-      return `Every ${times[level-1]}`;
-    },
-  },
-  
-  manager: {
-    id: 'manager',
-    name: '👔 CELLAR MASTER',
-    description: 'Auto-sell ready barrels',
-    maxLevel: 1,
-    baseCost: 600,
-    effect: 'Automatically sells aged barrels',
-    effectValue: () => 'Auto-sell',
-  },
-
-  // SPECIAL UPGRADES
-  marketing: {
-    id: 'marketing',
-    name: '📢 MARKETING',
-    description: 'Better prices for your cognac',
+    description: 'Auto-harvest grapes',
+    category: 'Workers',
     maxLevel: 3,
     baseCost: 200,
     costMultiplier: 2,
-    effect: '+10% sale price per level',
-    effectValue: (level) => `+${10 * level}% value`,
+    effect: (level) => {
+      const times = ['30s', '20s', '10s'];
+      return `Every ${times[level]}`;
+    },
+    getCost: (level) => Math.floor(200 * Math.pow(2, level)),
   },
-  
+  manager: {
+    id: 'manager',
+    name: '👔 CELLAR MASTER',
+    description: 'Auto-sells ready barrels',
+    category: 'Workers',
+    maxLevel: 1,
+    baseCost: 400,
+    effect: () => '🤖 AUTO-SELL',
+    isUnlock: true,
+  },
+
+  // MARKETING UPGRADES
+  marketing: {
+    id: 'marketing',
+    name: '📢 MARKETING',
+    description: '+10% sell price per level',
+    category: 'Marketing',
+    maxLevel: 3,
+    baseCost: 150,
+    costMultiplier: 2,
+    effect: (level) => `+${(level + 1) * 10}% price`,
+    getCost: (level) => Math.floor(150 * Math.pow(2, level)),
+  },
   reputation: {
     id: 'reputation',
     name: '⭐ REMY REPUTATION',
-    description: 'Unlock special buyers',
+    description: 'Rich customers appear more often',
+    category: 'Marketing',
     maxLevel: 1,
-    baseCost: 400,
-    effect: 'Rich customers appear more often',
-    effectValue: () => 'Special events',
+    baseCost: 300,
+    effect: () => '💰 SPECIAL EVENTS',
+    isUnlock: true,
   },
 };
+
+// Helper to get upgrades by category
+export const getUpgradesByCategory = (category) => {
+  return Object.values(UPGRADES).filter(upgrade => upgrade.category === category);
+};
+
+// Categories in order
+export const CATEGORIES = ['Vineyard', 'Cellar', 'Security', 'Workers', 'Marketing'];

@@ -20,7 +20,8 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.leomuguchia.vineyard1738"
     },
     "web": {
       "favicon": "./assets/icon.png"
@@ -36,6 +37,11 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "cdc757ba-d384-430e-a610-c06ca9b4ffab"
+      }
+    }
   }
 }
